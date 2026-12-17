@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>АвтоЖурнал — Розовый Неон</title>
+
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#07050a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="АвтоЖурнал" />
+  <meta name="description" content="Личный бортовой журнал автомобиля в стиле Розовый Неон: учет замены масла, расходников, ремонтов и артикулов запчастей." />
+
+  <!-- Inline SVG App Icon (Neon Pink & Amethyst) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%2307050a'/%3E%3Crect x='8' y='8' width='112' height='112' rx='22' fill='%23130d1b' stroke='%23de5d98' stroke-width='3'/%3E%3Cpath d='M30 74l8-20c2-5 7-8 12-8h28c5 0 10 3 12 8l8 20' fill='none' stroke='%23de5d98' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='24' y='72' width='80' height='22' rx='7' fill='%23de5d98'/%3E%3Ccircle cx='40' cy='83' r='5' fill='%2307050a'/%3E%3Ccircle cx='88' cy='83' r='5' fill='%2307050a'/%3E%3Cpath d='M54 34l10 10m0-10L54 44' stroke='%23c084fc' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" />
+
+  <style>
+    /* =========================================
+       SOFT NEON PINK & AMETHYST DARK MODE TOKENS
+       ========================================= */
+    :root {
+      --bg-base: #08060b;
+      --bg-card: #130e19;
+      --bg-card-elevated: #1a1323;
+      --bg-input: #0c0911;
+
+      --border-pink: rgba(222, 93, 152, 0.22);
+      --border-pink-strong: rgba(222, 93, 152, 0.44);
+      --border-subtle: rgba(255, 255, 255, 0.07);
+
+      --text-primary: #f8eef3;
+      --text-secondary: #a899b5;
+      --text-muted: #6e607c;
+
+      --neon-pink: #de5d98;
+      --neon-pink-vivid: #bf447d;
+      --neon-pink-bg: rgba(222, 93, 152, 0.12);
+      --neon-pink-glow: 0 0 14px rgba(222, 93, 152, 0.24);
+
+      --ok: #34d399;
+      --ok-bg: rgba(52, 211, 153, 0.13);
+      --soon: #c084fc;
+      --soon-vivid: #a855f7;
+      --soon-bg: rgba(168, 85, 247, 0.15);
+      --overdue: #e54d73;
+      --overdue-bg: rgba(229, 77, 115, 0.14);
+      --neutral-bg: rgba(168, 153, 181, 0.13);
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: #040306;
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding-top: var(--safe-top);
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================
+       MOBILE FRAME (480px MAX ON DESKTOP)
+       ========================================= */
+    .app-frame {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 85% 4%, rgba(222, 93, 152, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 12% 30%, rgba(139, 92, 246, 0.07) 0%, transparent 45%);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 481px) {
+      .app-frame {
+        border-left: 1px solid var(--border-pink);
+        border-right: 1px solid var(--border-pink);
+        box-shadow: 0 0 42px rgba(222, 93, 152, 0.09);
+      }
+    }
+
+    .app-shell {
+      width: 100%;
+      padding: 14px 14px calc(88px + var(--safe-bottom));
+      flex: 1;
+    }
+
+    /* =========================================
+       HERO CAR & ODOMETER BANNER
+       ========================================= */
+    .hero-banner {
+      background: linear-gradient(155deg, #1a1224 0%, #110c17 100%);
+      border: 1px solid var(--border-pink);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(222, 93, 152, 0.14);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      top: -50px;
+      right: -40px;
+      width: 150px;
+      height: 150px;
+      background: radial-gradient(circle, rgba(222, 93, 152, 0.14) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .car-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .car-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .car-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: var(--neon-pink-bg);
+      border: 1px solid var(--border-pink-strong);
+      color: var(--neon-pink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 10px rgba(222, 93, 152, 0.16);
+    }
+
+    .car-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-primary);
+    }
+
+    .car-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .odometer-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .odometer-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .odometer-value {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--neon-pink);
+      text-shadow: 0 0 12px rgba(222, 93, 152, 0.32);
+      line-height: 1.05;
+    }
+
+    .odometer-unit {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-shadow: none;
+      margin-left: 5px;
+    }
+
+    /* =========================================
+       STATUS SUMMARY STRIP
+       ========================================= */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .summary-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 10px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .summary-pill.pill-overdue { border-color: rgba(229, 77, 115, 0.35); }
+    .summary-pill.pill-soon { border-color: rgba(192, 132, 252, 0.38); }
+    .summary-pill.pill-ok { border-color: rgba(52, 211, 153, 0.28); }
+
+    .summary-count {
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .summary-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================
+       BUTTONS & ICON BUTTONS
+       ========================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 12px 16px;
+      border-radius: 13px;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.2s, background 0.15s;
+      font-family: inherit;
+      text-decoration: none;
+      min-height: 44px;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--neon-pink) 0%, var(--neon-pink-vivid) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(191, 68, 125, 0.28);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+      border: 1px solid var(--border-pink);
+    }
+
+    .btn-mint {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid rgba(0, 245, 155, 0.35);
+    }
+
+    .btn-danger {
+      background: var(--overdue-bg);
+      color: var(--overdue);
+      border: 1px solid rgba(229, 77, 115, 0.35);
+    }
+
+    .btn-sm {
+      padding: 8px 13px;
+      font-size: 13px;
+      border-radius: 11px;
+      min-height: 38px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .icon-btn {
+      background: rgba(222, 93, 152, 0.07);
+      border: 1px solid var(--border-pink);
+      color: var(--text-secondary);
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, transform 0.1s;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .icon-btn:hover {
+      background: rgba(222, 93, 152, 0.15);
+      color: var(--text-primary);
+    }
+
+    .icon-btn.danger:hover {
+      background: var(--overdue-bg);
+      border-color: rgba(229, 77, 115, 0.45);
+      color: var(--overdue);
+    }
+
+    /* =========================================
+       SECTION HEADER
+       ========================================= */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    /* =========================================
+       CONSUMABLE CARDS
+       ========================================= */
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-pink);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .card.status-overdue {
+      border-color: rgba(229, 77, 115, 0.52);
+      box-shadow: 0 0 14px rgba(229, 77, 115, 0.16);
+      animation: overduePulse 2.6s infinite ease-in-out;
+    }
+
+    @keyframes overduePulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(229, 77, 115, 0.12); }
+      50% { box-shadow: 0 0 18px rgba(229, 77, 115, 0.3); }
+    }
+
+    .card.status-soon {
+      border-color: rgba(192, 132, 252, 0.45);
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.16);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .card-interval {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid rgba(52, 211, 153, 0.32); }
+    .badge-soon { background: var(--soon-bg); color: var(--soon); border: 1px solid rgba(192, 132, 252, 0.4); }
+    .badge-overdue { background: var(--overdue-bg); color: var(--overdue); border: 1px solid rgba(229, 77, 115, 0.4); }
+    .badge-none { background: var(--neutral-bg); color: var(--text-secondary); border: 1px solid var(--border-subtle); }
+
+    /* Neon Progress Bar */
+    .progress-wrap {
+      margin: 10px 0 12px;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 13px;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .progress-main-text {
+      font-weight: 700;
+    }
+
+    .progress-sub-text {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-base);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .fill-ok { background: var(--ok); box-shadow: 0 0 8px rgba(52, 211, 153, 0.4); }
+    .fill-soon { background: linear-gradient(90deg, var(--soon-vivid), var(--soon)); box-shadow: 0 0 8px rgba(192, 132, 252, 0.5); }
+    .fill-overdue { background: var(--overdue); box-shadow: 0 0 10px rgba(229, 77, 115, 0.5); }
+    .fill-none { background: var(--text-muted); }
+
+    .text-ok { color: var(--ok); }
+    .text-soon { color: var(--soon); }
+    .text-overdue { color: var(--overdue); }
+    .text-muted { color: var(--text-muted); }
+
+    .card-meta {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-meta strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .part-chip {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      color: var(--soon);
+      background: rgba(168, 85, 247, 0.12);
+      border: 1px solid rgba(192, 132, 252, 0.3);
+      padding: 3px 8px;
+      border-radius: 7px;
+      width: fit-content;
+      max-width: 100%;
+      word-break: break-word;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =========================================
+       HISTORY TAB & FILTERS
+       ========================================= */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-pink);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .search-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-pink);
+      border-radius: 13px;
+      padding: 11px 14px 11px 38px;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--neon-pink);
+      box-shadow: 0 0 0 3px rgba(222, 93, 152, 0.15);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .filter-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .filter-pill.active {
+      background: var(--neon-pink-bg);
+      border-color: var(--neon-pink);
+      color: var(--text-primary);
+      box-shadow: 0 0 10px rgba(222, 93, 152, 0.2);
+    }
+
+    .history-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .history-cost {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--neon-pink);
+      white-space: nowrap;
+    }
+
+    .history-sub {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .type-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(222, 93, 152, 0.12);
+      color: var(--neon-pink);
+    }
+
+    .copy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(168, 85, 247, 0.12);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      color: var(--soon);
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      width: fit-content;
+      max-width: 100%;
+      text-align: left;
+    }
+
+    .copy-pill:active {
+      transform: scale(0.97);
+    }
+
+    .history-notes {
+      font-size: 13px;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.025);
+      border-left: 2px solid var(--neon-pink);
+      padding: 6px 10px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    /* =========================================
+       SETTINGS & FORMS
+       ========================================= */
+    .settings-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-pink);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .settings-card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-pink);
+      border-radius: 11px;
+      padding: 11px 12px;
+      color: var(--text-primary);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--neon-pink);
+      box-shadow: 0 0 0 3px rgba(222, 93, 152, 0.15);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      border: 1px dashed var(--border-pink);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================
+       BOTTOM NAVIGATION
+       ========================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(13, 9, 20, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-pink);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(8px + var(--safe-bottom));
+      z-index: 40;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .nav-item.active {
+      color: var(--neon-pink);
+      background: rgba(222, 93, 152, 0.1);
+    }
+
+    /* =========================================
+       MODALS (BOTTOM SHEET STYLE)
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 2, 8, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-card-elevated);
+      border-top: 1px solid var(--border-pink-strong);
+      border-left: 1px solid var(--border-pink);
+      border-right: 1px solid var(--border-pink);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 16px calc(20px + var(--safe-bottom));
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: translateY(24px);
+      transition: transform 0.22s ease;
+      box-shadow: 0 -10px 34px rgba(191, 68, 125, 0.15);
+    }
+
+    .modal-backdrop.open .modal-sheet {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .modal-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* =========================================
+       TOAST NOTIFICATION
+       ========================================= */
+    .toast {
+      position: fixed;
+      top: calc(16px + var(--safe-top));
+      left: 50%;
+      transform: translate(-50%, -20px);
+      background: #1a1224;
+      color: var(--text-primary);
+      border: 1px solid var(--neon-pink);
+      box-shadow: 0 8px 22px rgba(191, 68, 125, 0.24);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <main class="app-shell">
+
+      <!-- =========================================
+           TAB 1: CONSUMABLES (MAIN SCREEN)
+           ========================================= -->
+      <section id="tab-consumables">
+        <!-- Hero Car & Odometer Banner -->
+        <header class="hero-banner">
+          <div class="car-header">
+            <div class="car-title-wrap">
+              <div class="car-avatar" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+                  <circle cx="7" cy="17" r="2"/>
+                  <path d="M9 17h6"/>
+                  <circle cx="17" cy="17" r="2"/>
+                </svg>
+              </div>
+              <div style="min-width:0;">
+                <h1 class="car-title" id="heroCarName">Мой автомобиль</h1>
+                <div class="car-subtitle" id="heroCarMeta">Бортовой журнал</div>
+              </div>
+            </div>
+            <button class="icon-btn" onclick="switchTab('settings')" title="Настройки авто" aria-label="Настройки авто">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="odometer-row">
+            <div>
+              <div class="odometer-label">Текущий пробег</div>
+              <div class="odometer-value tabular">
+                <span id="heroMileage">145 000</span><span class="odometer-unit">км</span>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openOdometerModal()">
+              Обновить пробег
+            </button>
+          </div>
+        </header>
+
+        <!-- Mini Status Summary -->
+        <div class="summary-strip tabular">
+          <div class="summary-pill pill-overdue">
+            <span class="summary-count text-overdue" id="sumOverdue">0</span>
+            <span class="summary-label">Пора</span>
+          </div>
+          <div class="summary-pill pill-soon">
+            <span class="summary-count text-soon" id="sumSoon">0</span>
+            <span class="summary-label">Скоро</span>
+          </div>
+          <div class="summary-pill pill-ok">
+            <span class="summary-count text-ok" id="sumOk">0</span>
+            <span class="summary-label">В норме</span>
+          </div>
+        </div>
+
+        <!-- Consumables List Header -->
+        <div class="section-header">
+          <h2 class="section-title">Расходники и ТО</h2>
+          <button class="btn btn-secondary btn-sm" onclick="openConsumableModal()">+ Добавить</button>
+        </div>
+
+        <div id="consumablesList" class="cards-list"></div>
+      </section>
+
+      <!-- =========================================
+           TAB 2: HISTORY & REPAIRS
+           ========================================= -->
+      <section id="tab-history" class="hidden">
+        <div class="section-header">
+          <h2 class="section-title">История обслуживания</h2>
+          <button class="btn btn-primary btn-sm" onclick="openRepairModal()">+ Ремонт</button>
+        </div>
+
+        <div class="stats-grid tabular">
+          <div class="stat-card">
+            <div class="stat-label" id="statYearLabel">За год</div>
+            <div class="stat-value" id="statYearCost">0 ₽</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">За всё время</div>
+            <div class="stat-value" id="statTotalCost">0 ₽</div>
+          </div>
+        </div>
+
+        <div class="search-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input type="search" id="historySearch" class="search-input" placeholder="Поиск по названию, артикулу, заметке..." oninput="renderHistory()" />
+        </div>
+
+        <div class="filter-row">
+          <button class="filter-pill active" data-filter="all" onclick="setHistoryFilter('all')">Все</button>
+          <button class="filter-pill" data-filter="consumable" onclick="setHistoryFilter('consumable')">Расходники</button>
+          <button class="filter-pill" data-filter="repair" onclick="setHistoryFilter('repair')">Ремонт</button>
+        </div>
+
+        <div id="historyList" class="cards-list"></div>
+      </section>
+
+      <!-- =========================================
+           TAB 3: SETTINGS & BACKUP
+           ========================================= -->
+      <section id="tab-settings" class="hidden">
+        <div class="section-header">
+          <h2 class="section-title">Автомобиль и база</h2>
+        </div>
+
+        <div class="settings-card">
+          <div class="settings-card-title">Профиль авто</div>
+          <div class="form-group">
+            <label class="form-label" for="setCarName">Марка и модель</label>
+            <input type="text" id="setCarName" class="form-input" placeholder="Например, Lada Vesta / Kia Rio" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="setCarYear">Год выпуска</label>
+              <input type="number" id="setCarYear" class="form-input" placeholder="2020" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="setCarMileage">Пробег (км)</label>
+              <input type="number" id="setCarMileage" class="form-input" placeholder="145000" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="setCarVin">VIN / Госномер</label>
+            <input type="text" id="setCarVin" class="form-input" placeholder="Необязательно" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="setCarNotes">Заметки (объем масла, размер шин и т.д.)</label>
+            <textarea id="setCarNotes" class="form-textarea" placeholder="Например: масло 4.2 л 5W-40, шины 205/55 R16"></textarea>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="saveProfileSettings()">Сохранить профиль</button>
+        </div>
+
+        <div class="settings-card">
+          <div class="settings-card-title">Резервная копия базы</div>
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">
+            Все данные хранятся локально в памяти телефона. Периодически сохраняйте копию в файл.
+          </p>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <button class="btn btn-secondary btn-block" onclick="exportBackup()">Скачать резервную копию (.json)</button>
+            <label class="btn btn-secondary btn-block" style="cursor:pointer;">
+              Восстановить из файла (.json)
+              <input type="file" accept=".json,application/json" onchange="importBackup(event)" style="display:none;" />
+            </label>
+            <button class="btn btn-danger btn-block" onclick="askResetDefaults()">Сбросить все данные</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- =========================================
+         BOTTOM NAVIGATION BAR
+         ========================================= -->
+    <nav class="bottom-nav" aria-label="Основная навигация">
+      <button class="nav-item active" data-tab="consumables" onclick="switchTab('consumables')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+        </svg>
+        <span>Расходники</span>
+      </button>
+      <button class="nav-item" data-tab="history" onclick="switchTab('history')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M12 7v5l4 2"/>
+        </svg>
+        <span>История</span>
+      </button>
+      <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        <span>База</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- =========================================
+       MODAL: UPDATE ODOMETER
+       ========================================= -->
+  <div id="modal-odometer" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'modal-odometer')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">Обновить пробег</h3>
+        <button class="icon-btn" onclick="closeModal('modal-odometer')" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="inputOdometer">Текущий пробег (км)</label>
+        <input type="number" id="inputOdometer" class="form-input tabular" inputmode="numeric" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modal-odometer')">Отмена</button>
+        <button class="btn btn-primary" onclick="saveOdometer()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       MODAL: MARK CONSUMABLE REPLACED
+       ========================================= -->
+  <div id="modal-replace" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'modal-replace')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="replaceModalTitle">Замена расходника</h3>
+        <button class="icon-btn" onclick="closeModal('modal-replace')" aria-label="Закрыть">✕</button>
+      </div>
+      <input type="hidden" id="replaceConsumableId" />
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="replaceDate">Дата замены</label>
+          <input type="date" id="replaceDate" class="form-input" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="replaceKm">Пробег (км)</label>
+          <input type="number" id="replaceKm" class="form-input tabular" inputmode="numeric" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="replacePart">Бренд / Артикул запчасти</label>
+        <input type="text" id="replacePart" class="form-input" placeholder="Например, MANN W914/2" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="replaceCost">Стоимость (₽)</label>
+        <input type="number" id="replaceCost" class="form-input tabular" inputmode="numeric" placeholder="0" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="replaceNotes">Заметка</label>
+        <textarea id="replaceNotes" class="form-textarea" placeholder="Где менял, нюансы..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modal-replace')">Отмена</button>
+        <button class="btn btn-primary" onclick="saveReplacement()">Записать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       MODAL: ADD / EDIT CONSUMABLE
+       ========================================= -->
+  <div id="modal-consumable" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'modal-consumable')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="consumableModalTitle">Новый расходник</h3>
+        <button class="icon-btn" onclick="closeModal('modal-consumable')" aria-label="Закрыть">✕</button>
+      </div>
+      <input type="hidden" id="editConsumableId" />
+      <div class="form-group">
+        <label class="form-label" for="consName">Название</label>
+        <input type="text" id="consName" class="form-input" placeholder="Например, Топливный фильтр" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="consIntervalKm">Интервал (км)</label>
+          <input type="number" id="consIntervalKm" class="form-input tabular" inputmode="numeric" placeholder="10000" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="consIntervalMonths">Интервал (мес.)</label>
+          <input type="number" id="consIntervalMonths" class="form-input tabular" inputmode="numeric" placeholder="12" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modal-consumable')">Отмена</button>
+        <button class="btn btn-primary" onclick="saveConsumable()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       MODAL: ADD REPAIR ENTRY
+       ========================================= -->
+  <div id="modal-repair" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'modal-repair')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">Добавить ремонт / работу</h3>
+        <button class="icon-btn" onclick="closeModal('modal-repair')" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="repairTitle">Что делали / какая деталь</label>
+        <input type="text" id="repairTitle" class="form-input" placeholder="Например, Замена стойки стабилизатора" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="repairDate">Дата</label>
+          <input type="date" id="repairDate" class="form-input" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="repairKm">Пробег (км)</label>
+          <input type="number" id="repairKm" class="form-input tabular" inputmode="numeric" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="repairPart">Бренд / Артикул</label>
+        <input type="text" id="repairPart" class="form-input" placeholder="Необязательно" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="repairCost">Стоимость (₽)</label>
+        <input type="number" id="repairCost" class="form-input tabular" inputmode="numeric" placeholder="0" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="repairNotes">Заметка</label>
+        <textarea id="repairNotes" class="form-textarea" placeholder="Подробности ремонта..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modal-repair')">Отмена</button>
+        <button class="btn btn-primary" onclick="saveRepair()">Добавить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       MODAL: CONFIRM DIALOG
+       ========================================= -->
+  <div id="modal-confirm" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'modal-confirm')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="confirmTitle">Подтверждение</h3>
+        <button class="icon-btn" onclick="closeModal('modal-confirm')" aria-label="Закрыть">✕</button>
+      </div>
+      <p id="confirmMessage" style="font-size:14px; color:var(--text-secondary); line-height:1.5;"></p>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modal-confirm')">Отмена</button>
+        <button class="btn btn-danger" id="confirmOkBtn">Подтвердить</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================
+       CONSTANTS & DEFAULT STATE
+       ========================================= */
+    const STORAGE_KEY = 'autojournal_neon_pink_v2';
+
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getDefaultData() {
+      return {
+        car: {
+          name: 'Мой автомобиль',
+          year: '2020',
+          vin: '',
+          notes: '',
+          mileage: 145000
+        },
+        consumables: [
+          {
+            id: 'c_oil',
+            name: 'Масло двигателя',
+            intervalKm: 7000,
+            intervalMonths: 12,
+            lastKm: 137200,
+            lastDate: '2026-04-15',
+            partInfo: '5W-40 Синтетика'
+          },
+          {
+            id: 'c_oil_filter',
+            name: 'Масляный фильтр',
+            intervalKm: 7000,
+            intervalMonths: 12,
+            lastKm: 137200,
+            lastDate: '2026-04-15',
+            partInfo: 'MANN W914/2'
+          },
+          {
+            id: 'c_timing',
+            name: 'Ремень ГРМ',
+            intervalKm: 50000,
+            intervalMonths: 48,
+            lastKm: 100000,
+            lastDate: '2024-05-20',
+            partInfo: 'Gates PowerGrip'
+          },
+          {
+            id: 'c_spark',
+            name: 'Свечи зажигания',
+            intervalKm: 30000,
+            intervalMonths: 24,
+            lastKm: 119000,
+            lastDate: '2025-04-10',
+            partInfo: 'NGK BKR6E'
+          },
+          {
+            id: 'c_air',
+            name: 'Воздушный фильтр',
+            intervalKm: 15000,
+            intervalMonths: 12,
+            lastKm: 140000,
+            lastDate: '2026-08-18',
+            partInfo: 'Filtron AP'
+          },
+          {
+            id: 'c_cabin',
+            name: 'Салонный фильтр',
+            intervalKm: 15000,
+            intervalMonths: 12,
+            lastKm: 140000,
+            lastDate: '2026-08-18',
+            partInfo: 'Угольный Filtron'
+          },
+          {
+            id: 'c_brakes',
+            name: 'Тормозные колодки',
+            intervalKm: 30000,
+            intervalMonths: 24,
+            lastKm: 132000,
+            lastDate: '2026-01-12',
+            partInfo: 'Sangsin Hi-Q'
+          },
+          {
+            id: 'c_antifreeze',
+            name: 'Антифриз',
+            intervalKm: 60000,
+            intervalMonths: 36,
+            lastKm: 115000,
+            lastDate: '2025-02-10',
+            partInfo: 'G12+ Красный'
+          },
+          {
+            id: 'c_gearbox',
+            name: 'Масло КПП',
+            intervalKm: 60000,
+            intervalMonths: 48,
+            lastKm: 120000,
+            lastDate: '2025-06-05',
+            partInfo: '75W-90 GL-4'
+          }
+        ],
+        history: [
+          {
+            id: 'h_init_1',
+            type: 'consumable',
+            consumableId: 'c_oil',
+            title: 'Масло двигателя и фильтр',
+            date: '2026-04-15',
+            mileage: 137200,
+            partInfo: '5W-40 / MANN W914/2',
+            cost: 4900,
+            notes: 'Плановая замена масла и фильтра'
+          }
+        ]
+      };
+    }
+
+    let appData = loadData();
+    let historyFilter = 'all';
+    let confirmCallback = null;
+    let toastTimer = null;
+
+    /* =========================================
+       STORAGE & DYNAMIC PWA MANIFEST
+       ========================================= */
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultData();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.car || !Array.isArray(parsed.consumables)) {
+          return getDefaultData();
+        }
+        if (!Array.isArray(parsed.history)) parsed.history = [];
+        return parsed;
+      } catch (e) {
+        return getDefaultData();
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        showToast('Ошибка сохранения в память');
+      }
+    }
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    /* =========================================
+       HELPERS
+       ========================================= */
+    function formatNum(num) {
+      if (num === null || num === undefined || isNaN(num)) return '0';
+      return Math.round(Number(num)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+
+    function formatDateRU(iso) {
+      if (!iso) return '—';
+      const p = iso.split('-');
+      return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : iso;
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function daysBetween(isoStart, isoEnd) {
+      const d1 = new Date(isoStart);
+      const d2 = new Date(isoEnd);
+      if (isNaN(d1) || isNaN(d2)) return 0;
+      return Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+    }
+
+    /* =========================================
+       CONSUMABLE STATUS EVALUATION
+       ========================================= */
+    function evaluateConsumable(item) {
+      const currentKm = Number(appData.car.mileage) || 0;
+      const hasLast = (item.lastKm !== null && item.lastKm !== undefined && item.lastKm !== '') || item.lastDate;
+
+      if (!hasLast) {
+        return {
+          status: 'none',
+          priority: 3,
+          badgeText: 'Не указано',
+          mainText: 'Нет данных о замене',
+          subText: 'Нажмите «Заменил»',
+          progressPct: 0
+        };
+      }
+
+      let kmRatio = 0;
+      let kmRemaining = null;
+      if (item.intervalKm > 0 && item.lastKm !== null && item.lastKm !== undefined) {
+        const driven = currentKm - Number(item.lastKm);
+        kmRemaining = Number(item.intervalKm) - driven;
+        kmRatio = Math.max(0, driven / Number(item.intervalKm));
+      }
+
+      let timeRatio = 0;
+      let daysRemaining = null;
+      if (item.intervalMonths > 0 && item.lastDate) {
+        const totalDays = Math.round(Number(item.intervalMonths) * 30.4375);
+        const elapsedDays = daysBetween(item.lastDate, getTodayISO());
+        daysRemaining = totalDays - elapsedDays;
+        timeRatio = Math.max(0, elapsedDays / totalDays);
+      }
+
+      const worstRatio = Math.max(kmRatio, timeRatio);
+      let status = 'ok';
+      let priority = 2;
+      let badgeText = 'Норма';
+
+      if (worstRatio >= 1) {
+        status = 'overdue';
+        priority = 0;
+        badgeText = 'Пора';
+      } else if (worstRatio >= 0.8) {
+        status = 'soon';
+        priority = 1;
+        badgeText = 'Скоро';
+      }
+
+      let mainText = '';
+      if (kmRemaining !== null) {
+        mainText = kmRemaining < 0
+          ? `Просрочено на ${formatNum(Math.abs(kmRemaining))} км`
+          : `Осталось ${formatNum(kmRemaining)} км`;
+      }
+
+      let subText = '';
+      if (daysRemaining !== null) {
+        subText = daysRemaining < 0
+          ? `Просрочено ${formatNum(Math.abs(daysRemaining))} дн.`
+          : `${formatNum(daysRemaining)} дн.`;
+      }
+
+      if (!mainText && subText) {
+        mainText = subText;
+        subText = '';
+      }
+
+      return {
+        status,
+        priority,
+        badgeText,
+        mainText,
+        subText,
+        progressPct: Math.min(100, Math.round(worstRatio * 100))
+      };
+    }
+
+    /* =========================================
+       RENDERING
+       ========================================= */
+    function renderAll() {
+      renderHero();
+      renderConsumables();
+      renderHistory();
+      renderSettings();
+    }
+
+    function renderHero() {
+      document.getElementById('heroCarName').textContent = appData.car.name || 'Мой автомобиль';
+      const meta = [];
+      if (appData.car.year) meta.push(`${appData.car.year} г.`);
+      if (appData.car.vin) meta.push(appData.car.vin);
+      document.getElementById('heroCarMeta').textContent = meta.length ? meta.join(' • ') : 'Бортовой журнал';
+      document.getElementById('heroMileage').textContent = formatNum(appData.car.mileage);
+    }
+
+    function renderConsumables() {
+      const container = document.getElementById('consumablesList');
+      const evaluated = appData.consumables.map(item => ({
+        item,
+        ev: evaluateConsumable(item)
+      }));
+
+      // Update mini summary counts
+      let cOverdue = 0, cSoon = 0, cOk = 0;
+      evaluated.forEach(({ ev }) => {
+        if (ev.status === 'overdue') cOverdue++;
+        else if (ev.status === 'soon') cSoon++;
+        else if (ev.status === 'ok') cOk++;
+      });
+      document.getElementById('sumOverdue').textContent = cOverdue;
+      document.getElementById('sumSoon').textContent = cSoon;
+      document.getElementById('sumOk').textContent = cOk;
+
+      if (!evaluated.length) {
+        container.innerHTML = `<div class="empty-state">Список расходников пуст.<br>Нажмите «+ Добавить расходник».</div>`;
+        return;
+      }
+
+      evaluated.sort((a, b) => {
+        if (a.ev.priority !== b.ev.priority) return a.ev.priority - b.ev.priority;
+        return b.ev.progressPct - a.ev.progressPct;
+      });
+
+      container.innerHTML = evaluated.map(({ item, ev }) => {
+        const iv = [];
+        if (item.intervalKm > 0) iv.push(`${formatNum(item.intervalKm)} км`);
+        if (item.intervalMonths > 0) iv.push(`${item.intervalMonths} мес.`);
+        const ivStr = iv.length ? `Интервал: ${iv.join(' / ')}` : 'Без интервала';
+
+        const lastBlock = (item.lastDate || item.lastKm !== null) ? `
+          <div class="card-meta tabular">
+            <div class="card-meta-row">
+              <span>Замена: <strong>${formatDateRU(item.lastDate)}</strong></span>
+              <span>${item.lastKm !== null ? formatNum(item.lastKm) + ' км' : ''}</span>
+            </div>
+            ${item.partInfo ? `<div class="part-chip">Артикул: ${escapeHTML(item.partInfo)}</div>` : ''}
+          </div>
+        ` : '';
+
+        const textClass = ev.status === 'overdue' ? 'text-overdue'
+          : ev.status === 'soon' ? 'text-soon'
+          : ev.status === 'ok' ? 'text-ok' : 'text-muted';
+
+        return `
+          <article class="card status-${ev.status}">
+            <div class="card-top">
+              <div>
+                <div class="card-title">${escapeHTML(item.name)}</div>
+                <div class="card-interval tabular">${ivStr}</div>
+              </div>
+              <span class="badge badge-${ev.status}">${ev.badgeText}</span>
+            </div>
+
+            <div class="progress-wrap">
+              <div class="progress-labels tabular">
+                <span class="progress-main-text ${textClass}">${ev.mainText}</span>
+                <span class="progress-sub-text">${ev.subText}</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill fill-${ev.status}" style="width:${ev.progressPct}%"></div>
+              </div>
+            </div>
+
+            ${lastBlock}
+
+            <div class="card-actions">
+              <button class="btn btn-primary btn-sm" style="flex:1;" onclick="openReplaceModal('${item.id}')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                Заменил
+              </button>
+              <button class="icon-btn" onclick="openConsumableModal('${item.id}')" title="Редактировать" aria-label="Редактировать">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                </svg>
+              </button>
+              <button class="icon-btn danger" onclick="askDeleteConsumable('${item.id}')" title="Удалить" aria-label="Удалить">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                </svg>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function setHistoryFilter(filter) {
+      historyFilter = filter;
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === filter);
+      });
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const currentYear = new Date().getFullYear();
+      document.getElementById('statYearLabel').textContent = `За ${currentYear} год`;
+
+      let totalCost = 0, yearCost = 0;
+      appData.history.forEach(h => {
+        const c = Number(h.cost) || 0;
+        totalCost += c;
+        if (h.date && h.date.startsWith(String(currentYear))) yearCost += c;
+      });
+      document.getElementById('statYearCost').textContent = `${formatNum(yearCost)} ₽`;
+      document.getElementById('statTotalCost').textContent = `${formatNum(totalCost)} ₽`;
+
+      const q = (document.getElementById('historySearch').value || '').trim().toLowerCase();
+      const sorted = [...appData.history].sort((a, b) => {
+        if (b.date !== a.date) return (b.date || '').localeCompare(a.date || '');
+        return (Number(b.mileage) || 0) - (Number(a.mileage) || 0);
+      });
+
+      const filtered = sorted.filter(h => {
+        const entryType = h.type || (h.consumableId ? 'consumable' : 'repair');
+        if (historyFilter !== 'all' && entryType !== historyFilter) return false;
+        if (!q) return true;
+        return (h.title || '').toLowerCase().includes(q) ||
+               (h.partInfo || '').toLowerCase().includes(q) ||
+               (h.notes || '').toLowerCase().includes(q);
+      });
+
+      const container = document.getElementById('historyList');
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state">${q || historyFilter !== 'all' ? 'Записи по фильтру не найдены.' : 'История пока пуста.'}</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(h => {
+        const isCons = (h.type || (h.consumableId ? 'consumable' : 'repair')) === 'consumable';
+        return `
+          <article class="history-card">
+            <div class="history-top">
+              <div class="card-title">${escapeHTML(h.title)}</div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                ${Number(h.cost) > 0 ? `<span class="history-cost tabular">${formatNum(h.cost)} ₽</span>` : ''}
+                <button class="icon-btn danger" style="width:32px; height:32px;" onclick="askDeleteHistory('${h.id}')" title="Удалить" aria-label="Удалить">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="history-sub tabular">
+              <span>📅 ${formatDateRU(h.date)}</span>
+              ${h.mileage ? `<span>🛣️ ${formatNum(h.mileage)} км</span>` : ''}
+              <span class="type-tag">${isCons ? 'Расходник' : 'Ремонт'}</span>
+            </div>
+            ${h.partInfo ? `
+              <button class="copy-pill" onclick="copyText('${escapeHTML(h.partInfo).replace(/'/g, "\\'")}')" title="Скопировать артикул">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                </svg>
+                <span>${escapeHTML(h.partInfo)}</span>
+              </button>
+            ` : ''}
+            ${h.notes ? `<div class="history-notes">${escapeHTML(h.notes)}</div>` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderSettings() {
+      document.getElementById('setCarName').value = appData.car.name || '';
+      document.getElementById('setCarYear').value = appData.car.year || '';
+      document.getElementById('setCarMileage').value = appData.car.mileage || 0;
+      document.getElementById('setCarVin').value = appData.car.vin || '';
+      document.getElementById('setCarNotes').value = appData.car.notes || '';
+    }
+
+    /* =========================================
+       NAVIGATION & MODALS
+       ========================================= */
+    function switchTab(tab) {
+      ['consumables', 'history', 'settings'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function closeModalOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
+
+    function showConfirm(title, msg, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = msg;
+      confirmCallback = onConfirm;
+      openModal('modal-confirm');
+    }
+
+    const confirmOkBtn = document.getElementById('confirmOkBtn');
+    if (confirmOkBtn) {
+      confirmOkBtn.addEventListener('click', () => {
+        closeModal('modal-confirm');
+        if (typeof confirmCallback === 'function') {
+          confirmCallback();
+          confirmCallback = null;
+        }
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    /* =========================================
+       ACTIONS
+       ========================================= */
+    function openOdometerModal() {
+      const input = document.getElementById('inputOdometer');
+      input.value = appData.car.mileage || 0;
+      openModal('modal-odometer');
+      setTimeout(() => { input.focus(); input.select(); }, 100);
+    }
+
+    function saveOdometer() {
+      const val = parseInt(document.getElementById('inputOdometer').value, 10);
+      if (isNaN(val) || val < 0) { showToast('Введите корректный пробег'); return; }
+      appData.car.mileage = val;
+      saveData();
+      renderAll();
+      closeModal('modal-odometer');
+      showToast(`Пробег обновлен: ${formatNum(val)} км`);
+    }
+
+    function openReplaceModal(id) {
+      const item = appData.consumables.find(c => c.id === id);
+      if (!item) return;
+      document.getElementById('replaceConsumableId').value = item.id;
+      document.getElementById('replaceModalTitle').textContent = item.name;
+      document.getElementById('replaceDate').value = getTodayISO();
+      document.getElementById('replaceKm').value = appData.car.mileage || 0;
+      document.getElementById('replacePart').value = item.partInfo || '';
+      document.getElementById('replaceCost').value = '';
+      document.getElementById('replaceNotes').value = '';
+      openModal('modal-replace');
+    }
+
+    function saveReplacement() {
+      const id = document.getElementById('replaceConsumableId').value;
+      const item = appData.consumables.find(c => c.id === id);
+      if (!item) return;
+
+      const date = document.getElementById('replaceDate').value || getTodayISO();
+      const km = parseInt(document.getElementById('replaceKm').value, 10);
+      const partInfo = document.getElementById('replacePart').value.trim();
+      const cost = parseInt(document.getElementById('replaceCost').value, 10) || 0;
+      const notes = document.getElementById('replaceNotes').value.trim();
+
+      if (isNaN(km) || km < 0) { showToast('Укажите пробег при замене'); return; }
+
+      item.lastDate = date;
+      item.lastKm = km;
+      if (partInfo) item.partInfo = partInfo;
+      if (km > (Number(appData.car.mileage) || 0)) appData.car.mileage = km;
+
+      appData.history.unshift({
+        id: 'h_' + Date.now(),
+        type: 'consumable',
+        consumableId: item.id,
+        title: item.name,
+        date,
+        mileage: km,
+        partInfo,
+        cost,
+        notes
+      });
+
+      saveData();
+      renderAll();
+      closeModal('modal-replace');
+      showToast('Замена записана в историю');
+    }
+
+    function openConsumableModal(id = null) {
+      if (id) {
+        const item = appData.consumables.find(c => c.id === id);
+        if (!item) return;
+        document.getElementById('consumableModalTitle').textContent = 'Редактировать расходник';
+        document.getElementById('editConsumableId').value = item.id;
+        document.getElementById('consName').value = item.name;
+        document.getElementById('consIntervalKm').value = item.intervalKm || '';
+        document.getElementById('consIntervalMonths').value = item.intervalMonths || '';
+      } else {
+        document.getElementById('consumableModalTitle').textContent = 'Новый расходник';
+        document.getElementById('editConsumableId').value = '';
+        document.getElementById('consName').value = '';
+        document.getElementById('consIntervalKm').value = '10000';
+        document.getElementById('consIntervalMonths').value = '12';
+      }
+      openModal('modal-consumable');
+    }
+
+    function saveConsumable() {
+      const id = document.getElementById('editConsumableId').value;
+      const name = document.getElementById('consName').value.trim();
+      const intervalKm = parseInt(document.getElementById('consIntervalKm').value, 10) || 0;
+      const intervalMonths = parseInt(document.getElementById('consIntervalMonths').value, 10) || 0;
+
+      if (!name) { showToast('Введите название расходника'); return; }
+
+      if (id) {
+        const item = appData.consumables.find(c => c.id === id);
+        if (item) {
+          item.name = name;
+          item.intervalKm = intervalKm;
+          item.intervalMonths = intervalMonths;
+        }
+      } else {
+        appData.consumables.push({
+          id: 'c_' + Date.now(),
+          name,
+          intervalKm,
+          intervalMonths,
+          lastKm: null,
+          lastDate: null,
+          partInfo: ''
+        });
+      }
+
+      saveData();
+      renderAll();
+      closeModal('modal-consumable');
+      showToast(id ? 'Расходник обновлен' : 'Расходник добавлен');
+    }
+
+    function askDeleteConsumable(id) {
+      const item = appData.consumables.find(c => c.id === id);
+      if (!item) return;
+      showConfirm(
+        'Удалить расходник?',
+        `«${item.name}» будет удален из списка. Записи в истории останутся.`,
+        () => {
+          appData.consumables = appData.consumables.filter(c => c.id !== id);
+          saveData();
+          renderAll();
+          showToast('Расходник удален');
+        }
+      );
+    }
+
+    function openRepairModal() {
+      document.getElementById('repairTitle').value = '';
+      document.getElementById('repairDate').value = getTodayISO();
+      document.getElementById('repairKm').value = appData.car.mileage || 0;
+      document.getElementById('repairPart').value = '';
+      document.getElementById('repairCost').value = '';
+      document.getElementById('repairNotes').value = '';
+      openModal('modal-repair');
+    }
+
+    function saveRepair() {
+      const title = document.getElementById('repairTitle').value.trim();
+      if (!title) { showToast('Укажите название работы или детали'); return; }
+      const date = document.getElementById('repairDate').value || getTodayISO();
+      const mileage = parseInt(document.getElementById('repairKm').value, 10) || 0;
+      const partInfo = document.getElementById('repairPart').value.trim();
+      const cost = parseInt(document.getElementById('repairCost').value, 10) || 0;
+      const notes = document.getElementById('repairNotes').value.trim();
+
+      if (mileage > (Number(appData.car.mileage) || 0)) appData.car.mileage = mileage;
+
+      appData.history.unshift({
+        id: 'h_' + Date.now(),
+        type: 'repair',
+        title,
+        date,
+        mileage,
+        partInfo,
+        cost,
+        notes
+      });
+
+      saveData();
+      renderAll();
+      closeModal('modal-repair');
+      showToast('Запись добавлена');
+    }
+
+    function askDeleteHistory(id) {
+      showConfirm(
+        'Удалить запись?',
+        'Запись будет удалена из истории обслуживания.',
+        () => {
+          appData.history = appData.history.filter(h => h.id !== id);
+          saveData();
+          renderAll();
+          showToast('Запись удалена');
+        }
+      );
+    }
+
+    function saveProfileSettings() {
+      appData.car.name = document.getElementById('setCarName').value.trim() || 'Мой автомобиль';
+      appData.car.year = document.getElementById('setCarYear').value.trim();
+      const m = parseInt(document.getElementById('setCarMileage').value, 10);
+      if (!isNaN(m) && m >= 0) appData.car.mileage = m;
+      appData.car.vin = document.getElementById('setCarVin').value.trim();
+      appData.car.notes = document.getElementById('setCarNotes').value.trim();
+      saveData();
+      renderAll();
+      showToast('Профиль авто сохранен');
+    }
+
+    /* =========================================
+       COPY TO CLIPBOARD
+       ========================================= */
+    function copyText(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Артикул скопирован');
+      } catch (e) {
+        showToast('Не удалось скопировать');
+      }
+    }
+
+    /* =========================================
+       BACKUP EXPORT / IMPORT / RESET
+       ========================================= */
+    function exportBackup() {
+      try {
+        const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `autojournal-neon-${getTodayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Резервная копия скачана');
+      } catch (e) {
+        showToast('Ошибка экспорта');
+      }
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !parsed.car || !Array.isArray(parsed.consumables)) {
+            throw new Error('Invalid format');
+          }
+          appData = parsed;
+          if (!Array.isArray(appData.history)) appData.history = [];
+          saveData();
+          renderAll();
+          showToast('База восстановлена!');
+        } catch (err) {
+          showToast('Ошибка: неверный файл бэкапа');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function askResetDefaults() {
+      showConfirm(
+        'Сбросить все данные?',
+        'История и настройки будут удалены, а список расходников вернется к заводскому.',
+        () => {
+          appData = getDefaultData();
+          saveData();
+          renderAll();
+          showToast('Данные сброшены');
+        }
+      );
+    }
+
+    /* =========================================
+       INIT
+       ========================================= */
+    renderAll();
+  </script>
+</body>
+</html>
